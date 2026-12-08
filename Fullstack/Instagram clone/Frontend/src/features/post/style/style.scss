@@ -98,3 +98,112 @@
     }
   }
 }
+
+.create-post-page {
+  width: 100%;
+  min-height: 100vh;
+  background: #2b2b2b;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 1rem;
+
+  .form {
+    width: 100%;
+    max-width: 500px;
+    background: #fff7f7;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    padding: 2rem;
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+
+      input[type='text'] {
+        width: 100%;
+        padding: 0.9rem 1rem;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        outline: none;
+        font-size: 1rem;
+        color: #2c2c2c;
+        background: #fff;
+
+        &::placeholder {
+          color: #999;
+        }
+
+        &:focus {
+          border-color: #962fbf;
+        }
+      }
+
+      input[type='file'] {
+        width: 100%;
+        padding: 1rem;
+        border: 2px dashed #ccc;
+        border-radius: 8px;
+        background: #fff;
+        color: #555;
+        cursor: pointer;
+        font-size: 0.9rem;
+
+        &::file-selector-button {
+          padding: 0.6rem 1rem;
+          margin-right: 1rem;
+          border: none;
+          border-radius: 6px;
+          background: #962fbf;
+          color: #fff;
+          font-weight: 600;
+          cursor: pointer;
+        }
+
+        &:hover {
+          border-color: #962fbf;
+        }
+      }
+
+      .image-preview {
+        width: 100%;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #eee;
+
+        img {
+          display: block;
+          width: 100%;
+          max-height: 450px;
+          aspect-ratio: 1 / 1;
+          object-fit: cover;
+        }
+      }
+      button {
+        border: 1px solid rgba(143, 33, 226, 0.789);
+        padding: 0.65rem 1.2rem;
+        border-radius: 10px;
+
+        background: rgba(255, 255, 255, 0.12);
+        color: #7e07ce;
+        font-weight: 600;
+        cursor: pointer;
+
+        &:hover {
+          background: rgba(165, 81, 234, 0.397);
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .create-post-page {
+    padding: 1.5rem 1rem;
+
+    .form {
+      padding: 1.25rem;
+    }
+  }
+}
