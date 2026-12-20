@@ -1,6 +1,7 @@
 const userModel = require('../models/user.model');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const blackListModel = require('../models/blacklist.model');
 
 const registerUser = async (req, res) => {
   const { username, email, password } = req.body;
@@ -54,8 +55,8 @@ const loginUser = async (req, res) => {
   const { username, email, password } = req.body;
 
   const user = await userModel.findOne({
-    $or: [{ email }, { username }],
-  });
+    $or: [{ email }, { username }]
+  }).select("+password");
 
   if (!user) {
     return res.status(404).json({
@@ -93,4 +94,36 @@ const loginUser = async (req, res) => {
   });
 };
 
-module.exports = { registerUser, loginUser };
+const getMe = async (req, res) => {
+  const userId = req.user.id;
+
+  const user = await userModel.findById(userId);
+
+  if (!user) {
+    return res.status(404).json({ message: 'User not found' });
+  }
+
+  res.status(200).json({
+    message: 'User fetched successfully',
+    user,
+  });
+};
+
+const logoutUser = async (req, res) => {
+    const token = req.cookies.user_login_token;
+    if(!token){
+      return res.status(401).json({
+        message: "No token found",
+      });
+    }
+    const isTokenInBlacklist = await blackListModel.findOne({ token });
+    if (!isTokenInBlacklist) {
+      await blackListModel.create({ token });
+    }
+    res.clearCookie("user_login_token");
+    res.status(200).json({
+        message: "User logged out successfully",
+    });
+}
+
+module.exports = { registerUser, loginUser, getMe, logoutUser };

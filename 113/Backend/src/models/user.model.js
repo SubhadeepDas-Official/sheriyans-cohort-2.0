@@ -14,6 +14,7 @@ const userSchema = new mongoose.Schema({
   password:{
     type: String,
     required: [true, 'Password is required'],
+    select: false, //This means that when we query the database for a user, the password field will not be returned by default. This is a security measure to prevent accidental exposure of passwords.
   }
 })
 
