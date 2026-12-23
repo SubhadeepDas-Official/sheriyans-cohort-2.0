@@ -2,6 +2,7 @@ const userModel = require('../models/user.model');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const blackListModel = require('../models/blacklist.model');
+const redis = require('../config/cache');
 
 const registerUser = async (req, res) => {
   const { username, email, password } = req.body;
@@ -54,9 +55,11 @@ const registerUser = async (req, res) => {
 const loginUser = async (req, res) => {
   const { username, email, password } = req.body;
 
-  const user = await userModel.findOne({
-    $or: [{ email }, { username }]
-  }).select("+password");
+  const user = await userModel
+    .findOne({
+      $or: [{ email }, { username }],
+    })
+    .select('+password');
 
   if (!user) {
     return res.status(404).json({
@@ -97,7 +100,7 @@ const loginUser = async (req, res) => {
 const getMe = async (req, res) => {
   const userId = req.user.id;
 
-  const user = await userModel.findById(userId);
+  const user = await userModel.findById(userId).select('-password');
 
   if (!user) {
     return res.status(404).json({ message: 'User not found' });
@@ -110,20 +113,21 @@ const getMe = async (req, res) => {
 };
 
 const logoutUser = async (req, res) => {
-    const token = req.cookies.user_login_token;
-    if(!token){
-      return res.status(401).json({
-        message: "No token found",
-      });
-    }
-    const isTokenInBlacklist = await blackListModel.findOne({ token });
-    if (!isTokenInBlacklist) {
-      await blackListModel.create({ token });
-    }
-    res.clearCookie("user_login_token");
-    res.status(200).json({
-        message: "User logged out successfully",
+  const token = req.cookies.user_login_token;
+  if (!token) {
+    return res.status(401).json({
+      message: 'No token found',
     });
-}
+  }
+
+  try {
+    // Set token in Redis with expiration of 1 day
+    await redis.set(token, 'blacklisted', 'EX', 24 * 60 * 60);
+    res.clearCookie('user_login_token');
+    res.status(200).json({ message: 'User logged out successfully' });
+  } catch (error) {
+    res.status(500).json({ message: 'Something went wrong' });
+  }
+};
 
 module.exports = { registerUser, loginUser, getMe, logoutUser };
